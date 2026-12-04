@@ -1,19 +1,14 @@
-import WavesurferPlayer from "@wavesurfer/react";
-import { useState } from "react";
+import { type ReactElement } from "react";
 import type WaveSurfer from 'wavesurfer.js';
-import { playSVG, stopSVG, pauseSVG, toEndSVG, toBeginningSVG } from "../assets/constSVG/svg";
-import { useAppSelector } from "../app/hooks";
+import { playSVG, stopSVG, pauseSVG, toEndSVG, toBeginningSVG, seekBackSVG, seekForwardSVG } from "../assets/constSVG/svg";
 
-function AudioEditor() {
-  const [wavesurfer, setWavesurfer] = useState<WaveSurfer | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+interface AudioEditorProps {
+  isPlaying: boolean,
+  wavesurfer: WaveSurfer | null,
+  children: ReactElement,
+}
 
-  const currentTrackUrl = useAppSelector((state) => state.audioEditor.currentTrackUrl);
-
-  const onReady = (ws: WaveSurfer) => {
-    setWavesurfer(ws);
-    setIsPlaying(false);
-  };
+function AudioEditor({ isPlaying, wavesurfer, children }: AudioEditorProps) {
   const onPlayPause = () => {
     wavesurfer && wavesurfer.playPause();
   }
@@ -30,19 +25,31 @@ function AudioEditor() {
           </button>
           <button
             className='toolButton'
-            onClick={onPlayPause}
-          >
-            {isPlaying ? pauseSVG : playSVG}
-          </button>
-          <button
-            className='toolButton'
             onClick={() => {wavesurfer?.seekTo(0)}}
           >
             {toBeginningSVG}
           </button>
           <button
             className='toolButton'
-            onClick={() => {wavesurfer?.seekTo(1)}}  
+            onClick={() => {wavesurfer?.setTime(wavesurfer.getCurrentTime() - 5)}}
+          >
+            {seekBackSVG}
+          </button>
+          <button
+            className='toolButton'
+            onClick={onPlayPause}
+          >
+            {isPlaying ? pauseSVG : playSVG}
+          </button>
+          <button
+            className='toolButton'
+            onClick={() => {wavesurfer?.setTime(wavesurfer.getCurrentTime() + 5)}}
+          >
+            {seekForwardSVG}
+          </button>
+          <button
+            className='toolButton'
+            onClick={() => {wavesurfer?.seekTo(1)}}
           >{toEndSVG}</button>
         </div>
         <div className='toolGroup bordered'>
@@ -55,13 +62,7 @@ function AudioEditor() {
         </div>
       </div>
       <div className='bordered'>
-        <WavesurferPlayer
-          waveColor={"violet"}
-          onReady={onReady}
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          url={currentTrackUrl}
-        />
+        {children}
       </div>
     </main>
   );

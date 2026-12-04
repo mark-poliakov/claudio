@@ -31,6 +31,8 @@ button {
   outline: none;
   border: var(--border);
   cursor: pointer;
+  font-family: inherit;
+  font-size: 1em;
 }
 img {
   user-select: none;
