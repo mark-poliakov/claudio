@@ -1,0 +1,61 @@
+.header {
+  background-color: var(--background-color-secondary);
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  align-items: stretch;
+}
+
+.header__buttonsWrapper {
+  display: flex;
+  flex-flow: row nowrap;
+}
+
+.header__button {
+  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
+  border: 0.2rem solid transparent;
+  background-color: transparent;
+  outline: none;
+  transition: background-color linear var(--transition-time);
+  cursor: pointer;
+}
+.header__button:hover, .header__button:focus-visible {
+  background-color: var(--background-color-hover);
+}
+.header__button:focus-visible {
+  border-color: var(--border-color-focus-visible);
+}
+
+.audioEditor {
+  padding: var(--container-padding);
+}
+.bordered {
+  border: var(--border);
+}
+.toolPanel {
+  margin-bottom: var(--container-padding);
+  display: flex;
+  flex-flow: row nowrap;
+}
+.toolGroup {
+  display: flex;
+  flex-flow: row nowrap;
+  margin-right: 2rem;
+  padding: var(--indent-toolButton);
+  button {
+    margin-right: var(--indent-toolButton);
+  }
+  button:last-child {
+    margin-right: 0;
+  }
+  button:hover, button:focus-visible {
+    background-color: var(--background-color-hover);
+  }
+  button:focus-visible {
+    border-color: var(--border-color-focus-visible);
+  }
+}
+.toolButton {
+  height: var(--size-toolButton);
+  width: var(--size-toolButton);
+}
