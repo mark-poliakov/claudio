@@ -1,6 +1,9 @@
-import { type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import type WaveSurfer from 'wavesurfer.js';
 import { playSVG, stopSVG, pauseSVG, toEndSVG, toBeginningSVG, seekBackSVG, seekForwardSVG } from "../assets/constSVG/svg";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import { clearSelectedRegion } from "./audioEditorSlice";
+import { regions } from "../main";
 
 interface AudioEditorProps {
   isPlaying: boolean,
@@ -8,10 +11,33 @@ interface AudioEditorProps {
   children: ReactElement,
 }
 
-function AudioEditor({ isPlaying, wavesurfer, children }: AudioEditorProps) {
+function AudioEditor({
+  isPlaying,
+  wavesurfer,
+  children,
+}: AudioEditorProps) {
   const onPlayPause = () => {
     wavesurfer && wavesurfer.playPause();
   }
+
+  const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
+  const dispatch = useAppDispatch();
+
+  const handleRemoveSelectedRegion = () => {
+    if (!selectedRegion) return;
+
+    const region = regions.getRegions().find(({ id }) => id === selectedRegion.id);
+    if (region) {
+      region.remove();
+    } else {
+      dispatch(clearSelectedRegion());
+    }
+  };
+
+  const [volumePrecents, setVolumePercents] = useState<number>(50);
+  useEffect(() => {
+    wavesurfer?.setVolume(volumePrecents / 100.0);
+  }, [volumePrecents])
 
   return (
     <main className='audioEditor'>
@@ -53,16 +79,38 @@ function AudioEditor({ isPlaying, wavesurfer, children }: AudioEditorProps) {
           >{toEndSVG}</button>
         </div>
         <div className='toolGroup bordered'>
-          <button>
+          <button
+            disabled={selectedRegion === null}
+            onClick={handleRemoveSelectedRegion}
+          >
             Вирізати
           </button>
           <button>
             Вставити тишу
           </button>
         </div>
+        <div className='toolGroup bordered'>
+          <button
+            disabled={selectedRegion === null}
+            onClick={handleRemoveSelectedRegion}
+          >
+            Очистити
+          </button>
+        </div>
       </div>
-      <div className='bordered'>
+      <div className='waveformWrapper bordered'>
         {children}
+      </div>
+      <div className='audioSettings'>
+        <p style={{display: 'inline', textAlign: 'center'}}>Гучність</p>
+        <input
+          className='volumeRange'
+          color="black"
+          type='range'
+          min={0}
+          max={100}
+          value={volumePrecents}
+          onChange={(event) => {setVolumePercents(parseInt(event.target.value))}}></input>
       </div>
     </main>
   );

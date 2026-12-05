@@ -1,23 +1,32 @@
 import { useWavesurfer } from '@wavesurfer/react';
+import { type Region } from 'wavesurfer.js/plugins/regions';
 import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
-import { useEffect, useRef, useState } from 'react';
+import { useAppDispatch } from './app/hooks';
+import { clearSelectedRegion, setSelectedRegion } from './AudioEditor/audioEditorSlice';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { regions } from './main';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const plugins = useMemo(() => [regions], [regions]);
   const { wavesurfer } = useWavesurfer({
     container: containerRef,
     waveColor: 'violet',
+    plugins,
+    url: '/PresentNewDrums.mp3',
   });
   const [isPlaying, setIsPlaying] = useState(false);
+  const dispatch = useAppDispatch();
+  const activeRegionId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!wavesurfer) return;
 
     const unsubscribeReady = wavesurfer.on('ready', () => {
-      console.log('wavesurfer is rady');
       setIsPlaying(false);
+      wavesurfer.setVolume(0.5);
     });
     const unsubscribePlay = wavesurfer.on('play', () => setIsPlaying(true));
     const unsubscribePause = wavesurfer.on('pause', () => setIsPlaying(false));
@@ -29,10 +38,59 @@ function App() {
     };
   }, [wavesurfer]);
 
+  useEffect(() => {
+    if (!wavesurfer) return;
+
+    const selectRegion = (region: Region) => {
+      activeRegionId.current = region.id;
+      dispatch(setSelectedRegion({
+        id: region.id,
+        start: region.start,
+        end: region.end,
+      }));
+    };
+
+    const clearIfActive = (region: Region) => {
+      if (activeRegionId.current !== region.id) return;
+      activeRegionId.current = null;
+      dispatch(clearSelectedRegion());
+    };
+
+    const unsubscribeCreated = regions.on('region-created', (region) => {
+      regions.getRegions()
+        .filter((existingRegion) => existingRegion.id !== region.id)
+        .forEach((existingRegion) => existingRegion.remove());
+      selectRegion(region);
+    });
+    const unsubscribeClicked = regions.on('region-clicked', (region) => {
+      selectRegion(region);
+    });
+    const unsubscribeUpdated = regions.on('region-updated', (region) => {
+      if (activeRegionId.current === region.id) selectRegion(region);
+    });
+    const unsubscribeRemoved = regions.on('region-removed', clearIfActive);
+    const disableDragSelection = regions.enableDragSelection({
+      color: 'rgba(120, 80, 220, 0.3)',
+      drag: true,
+      resize: true,
+    });
+
+    return () => {
+      disableDragSelection();
+      unsubscribeCreated();
+      unsubscribeClicked();
+      unsubscribeUpdated();
+      unsubscribeRemoved();
+    };
+  }, [dispatch, regions, wavesurfer]);
+
   return (
     <>
       <Header wavesurfer={wavesurfer}/>
-      <AudioEditor isPlaying={isPlaying} wavesurfer={wavesurfer}>
+      <AudioEditor
+        isPlaying={isPlaying}
+        wavesurfer={wavesurfer}
+      >
         <div ref={containerRef} />
       </AudioEditor>
     </>

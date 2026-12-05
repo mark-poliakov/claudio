@@ -18,6 +18,10 @@
   outline: none;
   transition: background-color linear var(--transition-time);
   cursor: pointer;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .header__button:hover, .header__button:focus-visible {
   background-color: var(--background-color-hover);
@@ -58,4 +62,22 @@
 .toolButton {
   height: var(--size-toolButton);
   width: var(--size-toolButton);
+}
+
+/* Waveform Wrapper */
+.waveformWrapper {
+  margin-bottom: var(--container-padding);
+}
+
+/* Audio Settings */
+.audioSettings {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  p {
+    margin-right: 2rem;
+  }
+}
+.volumeRange {
+  color: black;
 }

@@ -8,7 +8,7 @@ function Header({ wavesurfer }: HeaderProps) {
   return (
     <header className='header'>
       <div className='header__buttonsWrapper'>
-        <label className='header__button' htmlFor='import'>Імпорт</label>
+        <label className='header__button' htmlFor='import' tabIndex={0} role='button'>Імпорт</label>
         <input
           style={{display: 'none'}}
           type='file'
@@ -24,7 +24,6 @@ function Header({ wavesurfer }: HeaderProps) {
             }
             if (file.size > 0) {
               wavesurfer?.loadBlob(file);
-              if (!wavesurfer) console.log('wwavesurfer is empty')
             } else {
               console.warn('File is empty — nothing to load.');
             }

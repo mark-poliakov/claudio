@@ -34,6 +34,9 @@ button {
   font-family: inherit;
   font-size: 1em;
 }
+button:disabled {
+  pointer-events: none;
+}
 img {
   user-select: none;
   width: 100%;
