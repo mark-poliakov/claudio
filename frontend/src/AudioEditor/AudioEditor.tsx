@@ -8,6 +8,7 @@ import RemoveFragmentButton from "./buttons/RemoveFragmentButton";
 import InsertSilenceButton from "./buttons/InsertSilenceButton";
 import UndoButton from "./buttons/UndoButton";
 import RedoButton from "./buttons/RedoButton";
+import RecordButton from "./buttons/RecordButton";
 
 interface AudioEditorProps {
   isPlaying: boolean,
@@ -20,7 +21,9 @@ function AudioEditor({
   wavesurfer,
   children,
 }: AudioEditorProps) {
-  const onPlayPause = () => {
+  const disableButtons = !wavesurfer || wavesurfer.getDuration() <= 0;
+
+  const handlePlayPause = () => {
     wavesurfer && wavesurfer.playPause();
   }
 
@@ -50,43 +53,50 @@ function AudioEditor({
           <button
             className='toolButton'
             onClick={() => {wavesurfer?.stop()}}
+            disabled={disableButtons}
           >
             {stopSVG}
           </button>
           <button
             className='toolButton'
             onClick={() => {wavesurfer?.seekTo(0)}}
+            disabled={disableButtons}
           >
             {toBeginningSVG}
           </button>
           <button
             className='toolButton'
             onClick={() => {wavesurfer?.setTime(wavesurfer.getCurrentTime() - 5)}}
+            disabled={disableButtons}
           >
             {seekBackSVG}
           </button>
           <button
             className='toolButton'
-            onClick={onPlayPause}
+            onClick={handlePlayPause}
+            disabled={disableButtons}
           >
             {isPlaying ? pauseSVG : playSVG}
           </button>
           <button
             className='toolButton'
             onClick={() => {wavesurfer?.setTime(wavesurfer.getCurrentTime() + 5)}}
+            disabled={disableButtons}
           >
             {seekForwardSVG}
           </button>
           <button
             className='toolButton'
             onClick={() => {wavesurfer?.seekTo(1)}}
+            disabled={disableButtons}
           >{toEndSVG}</button>
           <UndoButton wavesurfer={wavesurfer} />
           <RedoButton wavesurfer={wavesurfer} />
+          <RecordButton />
         </div>
         <div className='toolGroup bordered'>
           <RemoveFragmentButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer}/>
-          <InsertSilenceButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer} />
+          <InsertSilenceButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer} disabled={disableButtons}/>
         </div>
         <div className='toolGroup bordered'>
           <button

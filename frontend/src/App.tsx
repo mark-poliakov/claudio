@@ -6,17 +6,16 @@ import Header from './components/Header';
 import { useAppDispatch } from './app/hooks';
 import { clearSelectedRegion, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { regions } from './main';
+import { record, regions } from './main';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const plugins = useMemo(() => [regions], [regions]);
+  const plugins = useMemo(() => [regions, record], [regions, record]);
   const { wavesurfer } = useWavesurfer({
     container: containerRef,
     waveColor: 'violet',
     plugins,
-    url: '/PresentNewDrums.mp3',
-    
+    // url: '/PresentNewDrums.mp3',
   });
   const [isPlaying, setIsPlaying] = useState(false);
   const dispatch = useAppDispatch();
@@ -82,14 +81,19 @@ function App() {
       resize: true,
     });
 
+    const unsubscribeRecordEnd = record.on('record-end', (blob: Blob) => {
+      wavesurfer.loadBlob(blob);
+    })
+
     return () => {
       disableDragSelection();
       unsubscribeCreated();
       unsubscribeClicked();
       unsubscribeUpdated();
       unsubscribeRemoved();
+      unsubscribeRecordEnd();
     };
-  }, [dispatch, regions, wavesurfer]);
+  }, [dispatch, regions, record, wavesurfer]);
 
   return (
     <>

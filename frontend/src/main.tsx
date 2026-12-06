@@ -5,8 +5,12 @@ import App from './App.tsx'
 import { Provider } from 'react-redux'
 import { store } from './app/store.ts'
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.js'
+import RecordPlugin from 'wavesurfer.js/dist/plugins/record.js'
 
 export const regions = RegionsPlugin.create();
+export const record = RecordPlugin.create({
+  // mimeType: 'audio/wav',
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

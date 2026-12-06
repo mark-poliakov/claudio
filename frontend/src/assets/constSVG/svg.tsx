@@ -49,3 +49,15 @@ export const seekForwardSVG = (
     {seekPolygon}
   </svg>
 );
+
+export const recordSVG = (
+  <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
+    <circle cx={50} cy={50} r={30} fill='red'/>
+  </svg>
+)
+export const recordProgressSVG = (
+  <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
+    <circle cx={50} cy={50} r={50} fill='rgb(255, 155, 155)' />
+    <circle cx={50} cy={50} r={30} fill='red' />
+  </svg>
+)
