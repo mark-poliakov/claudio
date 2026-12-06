@@ -1,6 +1,6 @@
 import type WaveSurfer from "wavesurfer.js";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { removeRegion } from "../edits/RemoveRegion";
+import { removeRegion } from "../edits/removeRegion";
 import { commitEdit } from "../audioEditorSlice";
 
 interface RemoveFragmentButtonProps {

@@ -4,7 +4,7 @@ import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
 import { useAppDispatch } from './app/hooks';
-import { clearSelectedRegion, setCurrentBufferRef, setSelectedRegion } from './AudioEditor/audioEditorSlice';
+import { clearSelectedRegion, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { regions } from './main';
 
@@ -31,7 +31,7 @@ function App() {
       console.log('wavesurfer ready event triggered')
       
       currentBufferRef.current = wavesurfer.getDecodedData();
-      dispatch(setCurrentBufferRef(currentBufferRef));
+      dispatch(setCurrentBuffer(currentBufferRef.current));
       setIsPlaying(false);
       wavesurfer.setVolume(0.5);
     });

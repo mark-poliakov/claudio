@@ -6,6 +6,8 @@ import { clearSelectedRegion } from "./audioEditorSlice";
 import { regions } from "../main";
 import RemoveFragmentButton from "./buttons/RemoveFragmentButton";
 import InsertSilenceButton from "./buttons/InsertSilenceButton";
+import UndoButton from "./buttons/UndoButton";
+import RedoButton from "./buttons/RedoButton";
 
 interface AudioEditorProps {
   isPlaying: boolean,
@@ -79,6 +81,8 @@ function AudioEditor({
             className='toolButton'
             onClick={() => {wavesurfer?.seekTo(1)}}
           >{toEndSVG}</button>
+          <UndoButton wavesurfer={wavesurfer} />
+          <RedoButton wavesurfer={wavesurfer} />
         </div>
         <div className='toolGroup bordered'>
           <RemoveFragmentButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer}/>

@@ -1,5 +1,5 @@
 import type WaveSurfer from "wavesurfer.js";
-import { insertSilence } from "../edits/InsertSilence";
+import { insertSilence } from "../edits/insertSilence";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { commitEdit } from "../audioEditorSlice";
 import { useState } from "react";
@@ -13,7 +13,7 @@ function InsertSilenceButton({ handleRemoveRegion, wavesurfer }: InsertSilenceBu
   const maxDurationSeconds = 120;
   const [durationSeconds, setDurationSeconds] = useState(0);
   
-  const currentBuffer = useAppSelector((state) => state.audioEditor.currentBufferRef?.current);
+  const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
   
   const dispatch = useAppDispatch();
 
