@@ -2,6 +2,7 @@
   --background-color-primary: rgb(250, 250, 250);
   --background-color-secondary: rgb(240, 240, 240);
   --background-color-hover: rgb(220, 220, 220);
+  --background-color-modal: rgba(20, 20, 20, 0.3);
   --button-padding-vertical: 1rem;
   --button-padding-horizontal: 4rem;
   --transition-time: 0.1s;

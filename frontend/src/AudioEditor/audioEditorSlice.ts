@@ -19,12 +19,14 @@ interface audioEditorState {
   selectedRegion: SelectedRegion | null,
   editHistory: EditHistory,
   currentBuffer: AudioBuffer | null,
+  encoding: string,
 }
 
 const initialState: audioEditorState = {
   selectedRegion: null,
   editHistory: { undoStack: [], redoStack: [], canUndo: false, canRedo: false },
   currentBuffer: null,
+  encoding: 'mp3',
 }
 
 const audioEditorSlice = createSlice({

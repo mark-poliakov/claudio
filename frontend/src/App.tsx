@@ -27,9 +27,7 @@ function App() {
   useEffect(() => {
     if (!wavesurfer) return;
 
-    const unsubscribeReady = wavesurfer.on('ready', () => {
-      console.log('wavesurfer ready event triggered')
-      
+    const unsubscribeReady = wavesurfer.on('ready', () => {      
       currentBufferRef.current = wavesurfer.getDecodedData();
       dispatch(setCurrentBuffer(currentBufferRef.current));
       setIsPlaying(false);

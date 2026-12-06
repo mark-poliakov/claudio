@@ -81,3 +81,65 @@
 .volumeRange {
   color: black;
 }
+
+/* Modal */
+.modalBackground {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: var(--background-color-modal);
+  z-index: 1000;
+}
+.modalContainer {
+  background-color: var(--background-color-primary);
+  height: 50%;
+  width: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translate(50%, 50%);
+  padding: var(--container-padding);
+}
+.modalCloseIcon {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  cursor: pointer;
+  border-radius: 100%;
+  background-color: transparent;
+  height: 3rem;
+  width: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modalCloseIcon:hover {
+  background-color: var(--background-color-hover);
+}
+.modalContainer h2 {
+  padding: 0;
+  text-align: center;
+}
+.modalButtonsContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  button {
+    margin-right: 1rem;
+  }
+  button:last-child {
+    margin-right: 0;
+  }
+  button:hover, button:focus-visible {
+    background-color: var(--background-color-hover);
+  }
+  button:focus-visible {
+    border-color: var(--border-color-focus-visible);
+  }
+}
