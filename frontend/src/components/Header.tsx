@@ -30,7 +30,6 @@ function Header({ wavesurfer }: HeaderProps) {
           }}
         ></input>
         <button className='header__button'>Експорт</button>
-        <button className='header__button'>Редагування</button>
         <button className='header__button'>Ефекти</button>
         <button className='header__button'>Хмара</button>
       </div>

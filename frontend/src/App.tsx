@@ -4,7 +4,7 @@ import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
 import { useAppDispatch } from './app/hooks';
-import { clearSelectedRegion, setSelectedRegion } from './AudioEditor/audioEditorSlice';
+import { clearSelectedRegion, setCurrentBufferRef, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { regions } from './main';
 
@@ -16,19 +16,28 @@ function App() {
     waveColor: 'violet',
     plugins,
     url: '/PresentNewDrums.mp3',
+    
   });
   const [isPlaying, setIsPlaying] = useState(false);
   const dispatch = useAppDispatch();
   const activeRegionId = useRef<string | null>(null);
 
+  const currentBufferRef = useRef<AudioBuffer | null>(null);
+
   useEffect(() => {
     if (!wavesurfer) return;
 
     const unsubscribeReady = wavesurfer.on('ready', () => {
+      console.log('wavesurfer ready event triggered')
+      
+      currentBufferRef.current = wavesurfer.getDecodedData();
+      dispatch(setCurrentBufferRef(currentBufferRef));
       setIsPlaying(false);
       wavesurfer.setVolume(0.5);
     });
-    const unsubscribePlay = wavesurfer.on('play', () => setIsPlaying(true));
+    const unsubscribePlay = wavesurfer.on('play', () => {
+      setIsPlaying(true);
+    });
     const unsubscribePause = wavesurfer.on('pause', () => setIsPlaying(false));
 
     return () => {

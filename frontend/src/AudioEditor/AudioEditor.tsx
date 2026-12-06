@@ -4,6 +4,8 @@ import { playSVG, stopSVG, pauseSVG, toEndSVG, toBeginningSVG, seekBackSVG, seek
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clearSelectedRegion } from "./audioEditorSlice";
 import { regions } from "../main";
+import RemoveFragmentButton from "./buttons/RemoveFragmentButton";
+import InsertSilenceButton from "./buttons/InsertSilenceButton";
 
 interface AudioEditorProps {
   isPlaying: boolean,
@@ -79,15 +81,8 @@ function AudioEditor({
           >{toEndSVG}</button>
         </div>
         <div className='toolGroup bordered'>
-          <button
-            disabled={selectedRegion === null}
-            onClick={handleRemoveSelectedRegion}
-          >
-            Вирізати
-          </button>
-          <button>
-            Вставити тишу
-          </button>
+          <RemoveFragmentButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer}/>
+          <InsertSilenceButton handleRemoveRegion={handleRemoveSelectedRegion} wavesurfer={wavesurfer} />
         </div>
         <div className='toolGroup bordered'>
           <button
@@ -96,6 +91,9 @@ function AudioEditor({
           >
             Очистити
           </button>
+        </div>
+        <div className='toolGroup'>
+          <p>Тривалість: {wavesurfer?.getCurrentTime().toFixed(1)} / {wavesurfer?.getDuration().toFixed(1)}</p>
         </div>
       </div>
       <div className='waveformWrapper bordered'>
