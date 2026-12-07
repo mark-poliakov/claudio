@@ -56,8 +56,8 @@ function InsertSilenceButton({ handleRemoveRegion, wavesurfer, disabled }: Inser
       {isModalShown && (
         <Modal handleClose={handleCloseModal}>
           <>
-          <h2>Параметри</h2>
-            <span>
+            <h2>Параметри</h2>
+            <span style={{display: 'block', margin: '0 auto', textAlign: 'center'}}>
               Довжина тиші:
               <input
                 type='number'

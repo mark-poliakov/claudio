@@ -54,10 +54,27 @@ export const recordSVG = (
   <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
     <circle cx={50} cy={50} r={30} fill='red'/>
   </svg>
-)
+);
 export const recordProgressSVG = (
   <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
     <circle cx={50} cy={50} r={50} fill='rgb(255, 155, 155)' />
     <circle cx={50} cy={50} r={30} fill='red' />
   </svg>
-)
+);
+
+export const undoSVG = (
+  <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
+    <circle cx={50} cy={80} r={50} fill='black' />
+    <ellipse cx={50} cy={80} rx={50} ry={40} fill='white' />
+    <rect x={0} width={100} y={75} height={50} fill='white'/>
+    <polyline points='0,45 0,70 25,70' stroke='black' strokeWidth='0.1rem' />
+  </svg>
+);
+export const redoSVG = (
+  <svg width='100%' height='100%' viewBox='0 0 100 100' xmlns='http://w3.org'>
+    <circle cx={50} cy={80} r={50} fill='black' />
+    <ellipse cx={50} cy={80} rx={50} ry={40} fill='white' />
+    <rect x={0} width={100} y={75} height={50} fill='white'/>
+    <polyline points='100,45 100,70 75,70' stroke='black' strokeWidth='0.1rem' />
+  </svg>
+);

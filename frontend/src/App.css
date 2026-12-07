@@ -62,6 +62,7 @@
 .toolButton {
   height: var(--size-toolButton);
   width: var(--size-toolButton);
+  align-self: center;
 }
 
 /* Waveform Wrapper */
@@ -142,4 +143,33 @@
   button:focus-visible {
     border-color: var(--border-color-focus-visible);
   }
+}
+
+/* Effects */
+.effectsContainer {
+  display: flex;
+  flex-flow: row nowrap;
+  height: 100%;
+}
+.effectsList {
+  display: flex;
+  flex-flow: column nowrap;
+  width: 25%;
+  border-right: var(--border);
+  border-left: var(--border);
+  p {
+    text-align: center;
+    cursor: pointer;
+    background-color: transparent;
+    padding: 0.5rem 0;
+  }
+  p:hover, p.active {
+    background-color: var(--background-color-hover);
+  }
+}
+.effectSettings {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  flex: 1;
 }

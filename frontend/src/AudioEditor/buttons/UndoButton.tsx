@@ -1,6 +1,7 @@
 import type WaveSurfer from "wavesurfer.js";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { undo } from "../audioEditorSlice";
+import { undoSVG } from "../../assets/constSVG/svg";
 
 interface UndoButtonProps {
   wavesurfer: WaveSurfer | null,
@@ -18,8 +19,8 @@ function UndoButton({ wavesurfer }: UndoButtonProps) {
   };
 
   return (
-    <button disabled={!editHistory.canUndo} onClick={handleUndo}>
-      {'<-'}
+    <button className='toolButton' disabled={!editHistory.canUndo} onClick={handleUndo}>
+      {undoSVG}
     </button>
   );
 }

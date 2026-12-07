@@ -2,6 +2,7 @@ import { useState } from "react";
 import type WaveSurfer from "wavesurfer.js";
 import Modal from "./Modal";
 import ExportScreen from "../AudioEditor/screens/ExportScreen";
+import EffectsScreen from "../AudioEditor/screens/EffectsScreen";
 
 interface HeaderProps {
   wavesurfer: WaveSurfer | null,
@@ -9,12 +10,18 @@ interface HeaderProps {
 
 function Header({ wavesurfer }: HeaderProps) {
   const [isExportModalShown, setIsExportModalShown] = useState(false);
+  const [isEffectsModalShown, setIsEffectsModalShown] = useState(false);
 
   return (
     <>
       {isExportModalShown && (
         <Modal handleClose={() => {setIsExportModalShown(false)}}>
           <ExportScreen handleClose={() => {setIsExportModalShown(false)}}/>
+        </Modal>
+      )}
+      {isEffectsModalShown && (
+        <Modal handleClose={() => {setIsEffectsModalShown(false)}}>
+          <EffectsScreen wavesurfer={wavesurfer} handleCloseModal={() => {setIsEffectsModalShown(false)}} />
         </Modal>
       )}
       <header className='header'>
@@ -41,7 +48,7 @@ function Header({ wavesurfer }: HeaderProps) {
             }}
           ></input>
           <button className='header__button' onClick={() => {setIsExportModalShown(true)}}>Експорт</button>
-          <button className='header__button'>Ефекти</button>
+          <button className='header__button' onClick={() => {setIsEffectsModalShown(true)}}>Ефекти</button>
           <button className='header__button'>Хмара</button>
         </div>
         <div className='header__buttonsWrapper'>
