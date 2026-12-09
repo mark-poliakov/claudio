@@ -21,6 +21,10 @@ configuration described in `spec-backend.md`.
 - Cloud project list/save/load behind JWT authentication.
 - Sign-in and registration modals.
 - Generalized modal close, backdrop and Escape behavior.
+- Non-destructive editing with original source and ordered edit operations.
+- Undo/redo operation stacks instead of intermediate AudioBuffer snapshots.
+- Replay-based playback/export for edited timelines.
+- Header modals for import, local project save/load and application overview.
 
 ## State and architecture
 
@@ -29,8 +33,11 @@ configuration described in `spec-backend.md`.
 - Audio decoding and WAV encoding are centralized in frontend helpers.
 - The `.claudio` format is implemented in
   `src/features/project/projectFormat.ts`.
+- Standardized edit operations are defined in
+  `src/features/project/editOperations.ts` and
+  `docs/architecture/edits-format.md`.
 - Backend communication is centralized in
-  `src/features/project/api.ts`.
+  `src/app/api.ts`.
 
 ## Known constraints
 
@@ -39,3 +46,5 @@ configuration described in `spec-backend.md`.
 - R2 save/load depends on backend R2 environment variables.
 - MediaRecorder and audio codec support vary by browser.
 - Embedded project history can make project files large.
+- Base64 project payloads add encoding overhead; source files remain limited to
+  50 MB and cloud/backend limits must account for the encoded size.

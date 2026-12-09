@@ -12,6 +12,7 @@ import { serializeProject, createProjectSnapshot, parseProjectFile, decodeProjec
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { hydrateProject, setCurrentBuffer } from '../../AudioEditor/audioEditorSlice';
 import { audioBufferToWavBlob } from '../../AudioEditor/helpers/helpers';
+import { base64ToBlob } from './editOperations';
 
 interface CloudProjectsScreenProps {
   wavesurfer: WaveSurfer | null;
@@ -29,6 +30,7 @@ function CloudProjectsScreen({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
+  const source = useAppSelector((state) => state.audioEditor.source);
   const editHistory = useAppSelector((state) => state.audioEditor.editHistory);
   const dispatch = useAppDispatch();
 
@@ -38,7 +40,7 @@ function CloudProjectsScreen({
     try {
       setProjects(await listCloudProjects());
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not load projects');
+      setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити проєкти');
     }
   };
 
@@ -50,7 +52,7 @@ function CloudProjectsScreen({
         if (active) setProjects(nextProjects);
       })
       .catch((reason) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Could not load projects');
+        if (active) setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити проєкти');
       });
     return () => {
       active = false;
@@ -58,8 +60,8 @@ function CloudProjectsScreen({
   }, []);
 
   const saveProject = async () => {
-    if (!currentBuffer || !wavesurfer) {
-      setError('Load or record audio before saving');
+    if (!source || !currentBuffer || !wavesurfer) {
+      setError('Імпортуйте або запишіть аудіо перед збереженням');
       return;
     }
     setBusy(true);
@@ -68,7 +70,7 @@ function CloudProjectsScreen({
       const project = await createCloudProject(projectName, 'Claudio audio project');
       const snapshot = await createProjectSnapshot(
         projectName,
-        currentBuffer,
+        source,
         editHistory.undoStack,
         editHistory.redoStack,
         wavesurfer.getCurrentTime(),
@@ -79,10 +81,10 @@ function CloudProjectsScreen({
         body: serializeProject(snapshot),
         headers: { 'Content-Type': 'application/vnd.claudio+json' },
       });
-      if (!response.ok) throw new Error('Cloud upload failed');
+      if (!response.ok) throw new Error('Трапилася помилка при збереженні в хмару');
       await loadProjects();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not save project');
+      setError(reason instanceof Error ? reason.message : 'Не вдалося зберегти проєкт');
     } finally {
       setBusy(false);
     }
@@ -94,17 +96,21 @@ function CloudProjectsScreen({
     try {
       const { downloadUrl } = await getCloudDownloadUrl(project.id);
       const response = await fetch(downloadUrl);
-      if (!response.ok) throw new Error('Cloud download failed');
+      if (!response.ok) throw new Error('Трапилась помилка при завантаженні з хмари');
       const snapshot = await parseProjectFile(await response.blob());
       const audio = await decodeProjectAudio(snapshot);
       dispatch(hydrateProject(audio));
       dispatch(setCurrentBuffer(audio.current));
-      await wavesurfer?.loadBlob(audioBufferToWavBlob(audio.current));
+      await wavesurfer?.loadBlob(
+        snapshot.edits.length === 0
+          ? base64ToBlob(snapshot.source)
+          : audioBufferToWavBlob(audio.current),
+      );
       if (snapshot.editor?.currentTime) {
         wavesurfer?.setTime(snapshot.editor.currentTime);
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not load project');
+      setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити проєкт');
     } finally {
       setBusy(false);
     }

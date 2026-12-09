@@ -1,7 +1,8 @@
 import type WaveSurfer from "wavesurfer.js";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { removeRegion } from "../edits/removeRegion";
 import { commitEdit } from "../audioEditorSlice";
+import { renderEditOperations } from "../../features/project/editOperations";
+import { audioBufferToWavBlob } from "../helpers/helpers";
 
 interface RemoveFragmentButtonProps {
   handleRemoveRegion: () => void,
@@ -10,6 +11,9 @@ interface RemoveFragmentButtonProps {
 
 function RemoveFragmentButton({ handleRemoveRegion, wavesurfer }: RemoveFragmentButtonProps) {
   const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
+  const source = useAppSelector((state) => state.audioEditor.source);
+  const undoStack = useAppSelector((state) => state.audioEditor.editHistory.undoStack);
+  const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
   
   const dispatch = useAppDispatch();
 
@@ -21,12 +25,18 @@ function RemoveFragmentButton({ handleRemoveRegion, wavesurfer }: RemoveFragment
     if (!wavesurfer) {
       return;
     }
-    const current = wavesurfer.getDecodedData();
-    if (!current) {
-      return;
-    }
-    const next = await removeRegion(current, region);
-    dispatch(commitEdit({ next, wavesurfer }))
+    if (!currentBuffer) return;
+    const operation = {
+      id: crypto.randomUUID(),
+      type: 'remove-region' as const,
+      start: region.start,
+      end: region.end,
+    };
+    const next = source
+      ? await renderEditOperations(source, [...undoStack, operation])
+      : currentBuffer;
+    dispatch(commitEdit({ next, operation }));
+    await wavesurfer.loadBlob(audioBufferToWavBlob(next));
 
     handleRemoveRegion();
   }

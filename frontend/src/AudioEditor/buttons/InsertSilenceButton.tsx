@@ -1,9 +1,10 @@
 import type WaveSurfer from "wavesurfer.js";
-import { insertSilence } from "../edits/insertSilence";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { commitEdit } from "../audioEditorSlice";
 import { useState } from "react";
 import Modal from "../../components/Modal";
+import { renderEditOperations } from "../../features/project/editOperations";
+import { audioBufferToWavBlob } from "../helpers/helpers";
 
 interface InsertSilenceButtonProps {
   handleRemoveRegion: () => void,
@@ -16,24 +17,33 @@ function InsertSilenceButton({ handleRemoveRegion, wavesurfer, disabled }: Inser
   const [durationSeconds, setDurationSeconds] = useState(0);
   
   const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
+  const source = useAppSelector((state) => state.audioEditor.source);
+  const undoStack = useAppSelector((state) => state.audioEditor.editHistory.undoStack);
   
   const dispatch = useAppDispatch();
 
-  const handleInsertSilence = () => {
+  const handleInsertSilence = async () => {
     if (durationSeconds <= 0 || durationSeconds > maxDurationSeconds) {
       console.log(`Duration of silence should be between 0 and ${maxDurationSeconds} seconds`);
       return;
     }
     
-    if (!currentBuffer) {
-      return;
-    }
+    if (!currentBuffer) return;
     if (!wavesurfer) {
       return;
     }
     const at = wavesurfer.getCurrentTime();
-    const next = insertSilence(currentBuffer, at, durationSeconds);
-    dispatch(commitEdit({ next, wavesurfer }));
+    const operation = {
+      id: crypto.randomUUID(),
+      type: 'insert-silence' as const,
+      atSeconds: at,
+      durationSeconds,
+    };
+    const next = source
+      ? await renderEditOperations(source, [...undoStack, operation])
+      : currentBuffer;
+    dispatch(commitEdit({ next, operation }));
+    await wavesurfer.loadBlob(audioBufferToWavBlob(next));
     handleRemoveRegion();
     setDurationSeconds(0);
     handleCloseModal();

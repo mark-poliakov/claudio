@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import type WaveSurfer from "wavesurfer.js";
-import { applyNormalize, applyNormalizeToRegion } from "../edits/applyNormalize";
 import { commitEdit } from "../audioEditorSlice";
+import { renderEditOperations } from "../../features/project/editOperations";
+import { audioBufferToWavBlob } from "../helpers/helpers";
 
 type effects = 'normalize' | 'none';
 
@@ -14,10 +15,13 @@ interface EffectsScreenProps {
 function EffectsScreen({ wavesurfer, handleCloseModal }: EffectsScreenProps) {
   const [targetPeakDb, setTargetPeakDb] = useState(-1);
   const [selectedEffect, setSelectedEffect] = useState<effects>('none');
-  const [scope, setScope] = useState<'all' | 'region'>('all');
+
+  const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
+  const [scope, setScope] = useState<'all' | 'region'>(selectedRegion ? 'region' : 'all');
   
   const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
-  const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
+  const source = useAppSelector((state) => state.audioEditor.source);
+  const undoStack = useAppSelector((state) => state.audioEditor.editHistory.undoStack);
 
   const dispatch = useAppDispatch();
 
@@ -28,11 +32,18 @@ function EffectsScreen({ wavesurfer, handleCloseModal }: EffectsScreenProps) {
       if (!wavesurfer) {
         return;
       }
-      const next =
-        scope === 'region' && selectedRegion
-          ? await applyNormalizeToRegion(currentBuffer, selectedRegion, targetPeakDb)
-          : await applyNormalize(currentBuffer, targetPeakDb);
-      dispatch(commitEdit({ next, wavesurfer }));
+      const operation = {
+        id: crypto.randomUUID(),
+        type: 'normalize' as const,
+        targetPeakDb,
+        scope,
+        ...(scope === 'region' && selectedRegion ? { region: selectedRegion } : {}),
+      };
+      const next = source
+        ? await renderEditOperations(source, [...undoStack, operation])
+        : currentBuffer;
+      dispatch(commitEdit({ next, operation }));
+      await wavesurfer.loadBlob(audioBufferToWavBlob(next));
       handleCloseModal();
     };
 
@@ -45,23 +56,25 @@ function EffectsScreen({ wavesurfer, handleCloseModal }: EffectsScreenProps) {
         {selectedEffect === 'normalize' && (
           <>
             <div className='effectSettings'>
-              <p>Охоплення ефекту</p>
-              <label>
-                <input
-                  type="radio"
-                  checked={scope === 'all'}
-                  onChange={() => setScope('all')}
-                /> Все аудіо
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  checked={scope === 'region'}
-                  disabled={!selectedRegion}
-                  onChange={() => setScope('region')}
-                /> Вибрана область
-              </label>
-              <div>
+              <div className="parameterWrapper">
+                <p className='parameterTitle' >Охоплення ефекту:</p>
+                <label className="flexLeft">
+                  <input
+                    type="radio"
+                    checked={scope === 'all'}
+                    onChange={() => setScope('all')}
+                  /> Все аудіо
+                </label>
+                <label className="flexLeft">
+                  <input
+                    type="radio"
+                    checked={scope === 'region'}
+                    disabled={!selectedRegion}
+                    onChange={() => setScope('region')}
+                  /> Вибрана область
+                </label>
+              </div>
+              <div className="parameterInput">
                 <span>Пікова гучність:</span>
                 <input
                   type="number"

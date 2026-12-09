@@ -1,6 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type WaveSurfer from "wavesurfer.js";
-import { audioBufferToWavBlob } from "./helpers/helpers";
+import type { AudioSource, EditOperation } from "../features/project/editOperations";
 
 interface SelectedRegion {
   id: string,
@@ -9,8 +8,8 @@ interface SelectedRegion {
 }
 
 type EditHistory = {
-  undoStack: (AudioBuffer | null)[];
-  redoStack: (AudioBuffer | null)[];
+  undoStack: EditOperation[];
+  redoStack: EditOperation[];
   canUndo: boolean;
   canRedo: boolean;
 }
@@ -19,6 +18,7 @@ interface audioEditorState {
   selectedRegion: SelectedRegion | null,
   editHistory: EditHistory,
   currentBuffer: AudioBuffer | null,
+  source: AudioSource | null,
   encoding: string,
 }
 
@@ -26,6 +26,7 @@ const initialState: audioEditorState = {
   selectedRegion: null,
   editHistory: { undoStack: [], redoStack: [], canUndo: false, canRedo: false },
   currentBuffer: null,
+  source: null,
   encoding: 'mp3',
 }
 
@@ -35,6 +36,15 @@ const audioEditorSlice = createSlice({
   reducers: {
     setCurrentBuffer: (state, action: PayloadAction<AudioBuffer | null>) => {
       state.currentBuffer = action.payload;
+    },
+    setAudioSource: (state, action: PayloadAction<AudioSource | null>) => {
+      state.source = action.payload;
+      if (action.payload) {
+        state.editHistory.undoStack = [];
+        state.editHistory.redoStack = [];
+        state.editHistory.canUndo = false;
+        state.editHistory.canRedo = false;
+      }
     },
     setSelectedRegion: (state, action: { payload: SelectedRegion }) => {
       state.selectedRegion = action.payload;
@@ -46,54 +56,43 @@ const audioEditorSlice = createSlice({
       state,
       action: PayloadAction<{
         current: AudioBuffer;
-        undo: AudioBuffer[];
-        redo: AudioBuffer[];
+        source: AudioSource;
+        undo: EditOperation[];
+        redo: EditOperation[];
       }>,
     ) => {
       state.currentBuffer = action.payload.current;
+      state.source = action.payload.source;
       state.editHistory.undoStack = action.payload.undo;
       state.editHistory.redoStack = action.payload.redo;
       state.editHistory.canUndo = action.payload.undo.length > 0;
       state.editHistory.canRedo = action.payload.redo.length > 0;
       state.selectedRegion = null;
     },
-    commitEdit: (state, action: PayloadAction<{next: AudioBuffer, wavesurfer: WaveSurfer}>) => {
-      state.editHistory.undoStack.push(state.currentBuffer);
+    commitEdit: (state, action: PayloadAction<{next: AudioBuffer, operation: EditOperation}>) => {
+      state.editHistory.undoStack.push(action.payload.operation);
       state.editHistory.redoStack = [];
       state.currentBuffer = action.payload.next;
-
-      const blob = audioBufferToWavBlob(action.payload.next);
-      action.payload.wavesurfer.loadBlob(blob);
       state.editHistory.canUndo = true;
       state.editHistory.canRedo = false;
     },
-    undo: (state, action: PayloadAction<{ wavesurfer: WaveSurfer }>) => {
-      const previousAudioBuffer = state.editHistory.undoStack.pop();
-      if (previousAudioBuffer === undefined) {
+    undo: (state, action: PayloadAction<{ next: AudioBuffer }>) => {
+      const operation = state.editHistory.undoStack.pop();
+      if (operation === undefined) {
         return;
       }
-      state.editHistory.redoStack.push(state.currentBuffer);
-      state.currentBuffer = previousAudioBuffer;
-      if (!previousAudioBuffer) {
-        action.payload.wavesurfer.empty();
-      } else {
-        action.payload.wavesurfer.loadBlob(audioBufferToWavBlob(previousAudioBuffer));
-      }
+      state.editHistory.redoStack.push(operation);
+      state.currentBuffer = action.payload.next;
       state.editHistory.canUndo = state.editHistory.undoStack.length > 0;
       state.editHistory.canRedo = true;
     },
-    redo: (state, action: PayloadAction<{ wavesurfer: WaveSurfer }>) => {
-      const nextAudioBuffer = state.editHistory.redoStack.pop();
-      if (nextAudioBuffer === undefined) {
+    redo: (state, action: PayloadAction<{ next: AudioBuffer }>) => {
+      const operation = state.editHistory.redoStack.pop();
+      if (operation === undefined) {
         return;
       }
-      state.editHistory.undoStack.push(state.currentBuffer);
-      state.currentBuffer = nextAudioBuffer;
-      if (!nextAudioBuffer) {
-        action.payload.wavesurfer.empty();
-      } else {
-        action.payload.wavesurfer.loadBlob(audioBufferToWavBlob(nextAudioBuffer));
-      }
+      state.editHistory.undoStack.push(operation);
+      state.currentBuffer = action.payload.next;
       state.editHistory.canRedo = state.editHistory.redoStack.length > 0;
       state.editHistory.canUndo = true;
     },
@@ -102,6 +101,7 @@ const audioEditorSlice = createSlice({
 
 export const {
   setCurrentBuffer,
+  setAudioSource,
   setSelectedRegion,
   clearSelectedRegion,
   hydrateProject,

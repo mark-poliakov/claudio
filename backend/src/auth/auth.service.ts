@@ -81,7 +81,7 @@ export class AuthService {
 
   private createSession(user: AuthUser & { passwordHash?: string }) {
     const secret = process.env.JWT_SECRET || 'development-only-secret-change-me';
-    const expiresIn = (process.env.JWT_EXPIRES_IN || '1h') as SignOptions['expiresIn'];
+    const expiresIn = (process.env.JWT_EXPIRES_IN || '3d') as SignOptions['expiresIn'];
     const accessToken = jwt.sign({ sub: user.id, email: user.email }, secret, { expiresIn });
     const { passwordHash: _passwordHash, ...publicUser } = user as AuthUser & {
       passwordHash: string;

@@ -39,12 +39,13 @@
 .toolPanel {
   margin-bottom: var(--container-padding);
   display: flex;
-  flex-flow: row nowrap;
+  flex-flow: row wrap;
 }
 .toolGroup {
   display: flex;
   flex-flow: row nowrap;
   margin-right: 2rem;
+  margin-bottom: 2rem;
   padding: var(--indent-toolButton);
   button {
     margin-right: var(--indent-toolButton);
@@ -176,6 +177,21 @@
   flex-flow: column nowrap;
   align-items: center;
   flex: 1;
+}
+.flexLeft {
+  align-self: flex-start;
+}
+.parameterWrapper {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+}
+.parameterTitle {
+  margin-bottom: 0;
+  text-align: center;
+}
+.parameterInput {
+  margin: 1rem 0;
 }
 
 .headerNotice {

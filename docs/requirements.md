@@ -34,7 +34,7 @@ The application should implement features:
 
 ## Frontend (for frontend developers)
 
-### Technical Stacak and Architecture outline
+### Technical Stack and Architecture outline
 
 - React with TypeScript (Vite tool)
 - Redux toolkit for state managing
@@ -42,6 +42,8 @@ The application should implement features:
 - Feature-based structure should be maintained, so that, for example, changing decoding and encoding happens at one place
 
 ### Requirements for Frontend
+
+#### First iteration
 
 - no sign in is required for using main features of the audio editor (all features except ones related to the cloud)
 - only if a user wants to use the cloud (load a project from it, store a project there) they should sign in (or sign up)
@@ -52,6 +54,17 @@ The application should implement features:
 - sign in and sign up should happen in a modal window
 - applying effects should happen in a modal window
 - managing cloud (storing projects, loading them) should happen in a modal window
+
+#### Second iteration
+
+- The key decision is non-destructive editing. Don't store the edited audio. Store the original source files plus a description of the edits, and render on playback or export. This gives us undo/redo for free, keeps files small, and lets users re-edit later. Update the `./architecture/project-format.md` file accordingly.
+- Thus, undo and redo stacks should not store plain AudioBuffer objects: instead track original (the imported or recorded) audio and all changes in order (in standardized format: document it in `./architecture/edits-format.md` file).
+- Applying edits should not cause audio quality issues. Currently, imported '.mp3' file is converted to '.wav' format which results in different tone and the original one permanently lost, this should not happen. New approach of loading AudioBuffer into wavesurfer should be designed, since now original audio should be stored and all changes should be applied one by one on it.
+- All buttons in the header should invoke modals. It is a good idea to show title, description and confirmation button for following buttons:
+  - 'Імпорт' should invoke modal that describes allowed formats, constraints and inform a user that a file choosing is going to happen, then the dedicated button should do it.
+  - 'Зберегти проєкт' should invoke modal that describes what is going to happen (file with '.claudio' extension is going to be downloaded) then the dedicated button should do it.
+  - 'Завантажити проєкт' should invoke modal that describes what is going to happen then the dedicated button should do it (similarly to previous bullets).
+  - 'Більше' should ivoke modal with an overview of the application in clear to an average (even unexperienced rather) user way.
 
 ## Workflow
 

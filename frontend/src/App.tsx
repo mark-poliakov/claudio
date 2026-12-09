@@ -4,9 +4,10 @@ import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
 import { useAppDispatch } from './app/hooks';
-import { clearSelectedRegion, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
+import { clearSelectedRegion, setAudioSource, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { record, regions } from './main';
+import { blobToBase64 } from './features/project/editOperations';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -86,7 +87,15 @@ function App() {
         console.warn('Recorded audio exceeded the 50 MB limit');
         return;
       }
-      wavesurfer.loadBlob(blob);
+      void blobToBase64(blob).then((base64) => {
+        dispatch(setAudioSource({
+          fileName: 'microphone-recording.webm',
+          mimeType: blob.type || 'audio/webm',
+          size: blob.size,
+          base64,
+        }));
+        void wavesurfer.loadBlob(blob);
+      });
     })
 
     return () => {
