@@ -111,19 +111,19 @@ function EffectsScreen({ wavesurfer, handleCloseModal }: EffectsScreenProps) {
               </label>
             ) : (
               <div className="compressorParameters">
-                <label>Поріг (dB)
+                <label>Поріг (дБ)
                   <input type="number" min={-100} max={0} step={1} value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} />
                 </label>
                 <label>Співвідношення
                   <input type="number" min={1} max={20} step={0.1} value={ratio} onChange={(event) => setRatio(Number(event.target.value))} />
                 </label>
-                <label>Атака (с)
+                <label>Атака (секунди)
                   <input type="number" min={0} max={1} step={0.001} value={attack} onChange={(event) => setAttack(Number(event.target.value))} />
                 </label>
-                <label>Відновлення (с)
+                <label>Відновлення (секунди)
                   <input type="number" min={0} max={1} step={0.01} value={release} onChange={(event) => setRelease(Number(event.target.value))} />
                 </label>
-                <label>Коліно (dB)
+                <label>Коліно (Дб)
                   <input type="number" min={0} max={40} step={1} value={knee} onChange={(event) => setKnee(Number(event.target.value))} />
                 </label>
               </div>

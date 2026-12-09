@@ -6,16 +6,17 @@ import Header from './components/Header';
 import { useAppDispatch, useAppSelector } from './app/hooks';
 import { clearSelectedRegion, setAudioSource, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { record, regions } from './main';
+import { record, regions, zoom } from './main';
 import { blobToBase64 } from './features/project/editOperations';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const plugins = useMemo(() => [regions, record], []);
+  const plugins = useMemo(() => [regions, record, zoom], []);
   const { wavesurfer } = useWavesurfer({
     container: containerRef,
     waveColor: 'violet',
     plugins,
+    height: 'auto',
     // url: '/PresentNewDrums.mp3',
   });
   const [isPlaying, setIsPlaying] = useState(false);
@@ -33,6 +34,7 @@ function App() {
       dispatch(setCurrentBuffer(currentBufferRef.current));
       setIsPlaying(false);
       wavesurfer.setVolume(0.5);
+      wavesurfer.zoom(0);
     });
     const unsubscribePlay = wavesurfer.on('play', () => {
       setIsPlaying(true);
