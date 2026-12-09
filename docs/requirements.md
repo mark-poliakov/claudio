@@ -17,7 +17,7 @@ The application should implement features:
   - loading from the cloud (requires a created account)
 - sign up, sign in, etc. – managing an account; required for access to the cloud but not obligatory for using the application (editing still can be performed by a guest)
 
-## Backend
+## Backend (for backend developers)
 
 ### Techincal Stack and Architecture outline
 
@@ -32,9 +32,39 @@ The application should implement features:
 - Projects for users, stores links to the cloud (implementation details unknown, for now only cloud provider is known: Cloudflare R2)
 - Integration with the cloud (Cloudflare R2)
 
+## Frontend (for frontend developers)
+
+### Technical Stacak and Architecture outline
+
+- React with TypeScript (Vite tool)
+- Redux toolkit for state managing
+- Single page application, no routing, design is minimalistic (no overloading with countless buttons, options and effects)
+- Feature-based structure should be maintained, so that, for example, changing decoding and encoding happens at one place
+
+### Requirements for Frontend
+
+- no sign in is required for using main features of the audio editor (all features except ones related to the cloud)
+- only if a user wants to use the cloud (load a project from it, store a project there) they should sign in (or sign up)
+- single format for storing projects should be designed and allow users to:
+  - load project (either from a computer or the cloud) and resume editing audio with progress recreated
+  - save project (either on a computer or in the cloud) and later be able to load it without data losses
+- modals are core component of the application, they should be generalized so that different features requiring modals are easy to implement
+- sign in and sign up should happen in a modal window
+- applying effects should happen in a modal window
+- managing cloud (storing projects, loading them) should happen in a modal window
+
 ## Workflow
 
-- `spec-backend.md`: current context, required for tracking development progress, write there required for you info
+### Backend
+
+- `spec-backend.md`: current context, required for tracking development progress, write there required for you info if you are a backend developer
+
+### Frontend
+
+- `spec-frontend.md`: current context for frontend, required for tracking development of the intefrace progess, write there if you are a frontend developer
+
+### General
+
 - `requirements.md`: requirements for the project, *readonly: suggestions, inconsistencies should be in `/architecture` folder in a separate files `remarks-{01}.md`*
 - `/architecture.md`: 
   - files `remarks-{01}.md` for suggestions and inconsistencies

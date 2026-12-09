@@ -9,7 +9,7 @@ import RecordPlugin from 'wavesurfer.js/dist/plugins/record.js'
 
 export const regions = RegionsPlugin.create();
 export const record = RecordPlugin.create({
-  // mimeType: 'audio/wav',
+  mediaRecorderTimeslice: 1000,
 });
 
 createRoot(document.getElementById('root')!).render(

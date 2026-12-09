@@ -42,6 +42,21 @@ const audioEditorSlice = createSlice({
     clearSelectedRegion: (state) => {
       state.selectedRegion = null;
     },
+    hydrateProject: (
+      state,
+      action: PayloadAction<{
+        current: AudioBuffer;
+        undo: AudioBuffer[];
+        redo: AudioBuffer[];
+      }>,
+    ) => {
+      state.currentBuffer = action.payload.current;
+      state.editHistory.undoStack = action.payload.undo;
+      state.editHistory.redoStack = action.payload.redo;
+      state.editHistory.canUndo = action.payload.undo.length > 0;
+      state.editHistory.canRedo = action.payload.redo.length > 0;
+      state.selectedRegion = null;
+    },
     commitEdit: (state, action: PayloadAction<{next: AudioBuffer, wavesurfer: WaveSurfer}>) => {
       state.editHistory.undoStack.push(state.currentBuffer);
       state.editHistory.redoStack = [];
@@ -85,5 +100,13 @@ const audioEditorSlice = createSlice({
   },
 });
 
-export const { setCurrentBuffer, setSelectedRegion, clearSelectedRegion, commitEdit, undo, redo } = audioEditorSlice.actions;
+export const {
+  setCurrentBuffer,
+  setSelectedRegion,
+  clearSelectedRegion,
+  hydrateProject,
+  commitEdit,
+  undo,
+  redo,
+} = audioEditorSlice.actions;
 export default audioEditorSlice.reducer;

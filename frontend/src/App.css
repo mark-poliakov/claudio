@@ -119,6 +119,10 @@
 .modalCloseIcon:hover {
   background-color: var(--background-color-hover);
 }
+.modalCloseIcon {
+  border: 0;
+  font: inherit;
+}
 .modalContainer h2 {
   padding: 0;
   text-align: center;
@@ -172,4 +176,44 @@
   flex-flow: column nowrap;
   align-items: center;
   flex: 1;
+}
+
+.headerNotice {
+  position: fixed;
+  right: 2rem;
+  top: 6rem;
+  z-index: 1100;
+  max-width: 36rem;
+  padding: 1.2rem 1.6rem;
+  border: var(--border);
+  background: var(--background-color-primary);
+}
+
+.accountForm,
+.cloudProjectsList {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 2rem auto;
+}
+
+.accountForm label,
+.cloudProjectsList > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.accountForm input,
+.cloudProjectsList input {
+  min-width: 24rem;
+  padding: 0.6rem;
+  font: inherit;
+}
+
+.formError,
+.recordNotice {
+  color: #a11;
 }

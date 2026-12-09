@@ -24,7 +24,7 @@ export class AuthService {
 
     if (this.prisma.client) {
       const existing = await this.prisma.client.user.findUnique({ where: { email } });
-      if (existing) throw new ConflictException('An account with this email already exists');
+      if (existing) throw new ConflictException('На вказану пошту вже зареєстровано обліковий запис');
 
       const user = await this.prisma.client.user.create({
         data: { email, passwordHash, name: dto.name?.trim() || null },
@@ -33,7 +33,7 @@ export class AuthService {
     }
 
     if ([...memoryUsers.values()].some((user) => user.email === email)) {
-      throw new ConflictException('An account with this email already exists');
+      throw new ConflictException('На вказану пошту вже зареєстровано обліковий запис');
     }
 
     const now = new Date();
@@ -61,7 +61,7 @@ export class AuthService {
     }
 
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('Пошта або пароль неправильні');
     }
     return this.createSession(user);
   }

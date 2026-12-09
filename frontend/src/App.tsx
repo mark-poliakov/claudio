@@ -10,7 +10,7 @@ import { record, regions } from './main';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const plugins = useMemo(() => [regions, record], [regions, record]);
+  const plugins = useMemo(() => [regions, record], []);
   const { wavesurfer } = useWavesurfer({
     container: containerRef,
     waveColor: 'violet',
@@ -42,7 +42,7 @@ function App() {
       unsubscribePlay();
       unsubscribePause();
     };
-  }, [wavesurfer]);
+  }, [dispatch, wavesurfer]);
 
   useEffect(() => {
     if (!wavesurfer) return;
@@ -82,6 +82,10 @@ function App() {
     });
 
     const unsubscribeRecordEnd = record.on('record-end', (blob: Blob) => {
+      if (blob.size > 50 * 1024 * 1024) {
+        console.warn('Recorded audio exceeded the 50 MB limit');
+        return;
+      }
       wavesurfer.loadBlob(blob);
     })
 
@@ -93,7 +97,7 @@ function App() {
       unsubscribeRemoved();
       unsubscribeRecordEnd();
     };
-  }, [dispatch, regions, record, wavesurfer]);
+  }, [dispatch, wavesurfer]);
 
   return (
     <>

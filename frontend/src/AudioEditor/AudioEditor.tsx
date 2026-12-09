@@ -24,8 +24,8 @@ function AudioEditor({
   const disableButtons = !wavesurfer || wavesurfer.getDuration() <= 0;
 
   const handlePlayPause = () => {
-    wavesurfer && wavesurfer.playPause();
-  }
+    if (wavesurfer) wavesurfer.playPause();
+  };
 
   const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
   const dispatch = useAppDispatch();
@@ -43,8 +43,8 @@ function AudioEditor({
 
   const [volumePrecents, setVolumePercents] = useState<number>(50);
   useEffect(() => {
-    wavesurfer?.setVolume(volumePrecents / 100.0);
-  }, [volumePrecents])
+    if (wavesurfer) wavesurfer.setVolume(volumePrecents / 100.0);
+  }, [volumePrecents, wavesurfer]);
 
   return (
     <main className='audioEditor'>
