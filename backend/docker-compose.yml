@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: claudio
+      POSTGRES_USER: claudio
+      POSTGRES_PASSWORD: claudio
+    ports:
+      - "5432:5432"
+    volumes:
+      - claudio-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claudio -d claudio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://claudio:claudio@postgres:5432/claudio
+      JWT_SECRET: change-me-in-production
+      JWT_EXPIRES_IN: 1h
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+
+volumes:
+  claudio-postgres:
