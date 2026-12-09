@@ -233,3 +233,8 @@
 .recordNotice {
   color: #a11;
 }
+
+/* SVGs */
+.toolButton:hover .svgChanginFill {
+  fill: var(--background-color-hover);
+}

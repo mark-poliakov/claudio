@@ -128,7 +128,7 @@ function Header({ wavesurfer }: HeaderProps) {
         <Modal handleClose={() => setIsImportModalShown(false)}>
           <>
             <h2>Імпорт аудіо</h2>
-            <p>Підтримуються WAV, MP3, OGG, M4A, AAC і FLAC. Максимальний розмір файлу — 50 МБ. Оригінал буде збережено без попереднього перетворення.</p>
+            <p>Підтримуються WAV, MP3, OGG, M4A, AAC і FLAC. Максимальний розмір файлу — 50 МБ.</p>
             <input
               style={{display: 'none'}}
               type='file'
@@ -151,8 +151,8 @@ function Header({ wavesurfer }: HeaderProps) {
       {isSaveProjectModalShown && (
         <Modal handleClose={() => setIsSaveProjectModalShown(false)}>
           <>
-            <h2>Зберегти проєкт</h2>
-            <p>На комп’ютер буде завантажено файл <strong>.claudio</strong>. Він містить оригінальне аудіо та послідовність змін, тому проєкт можна пізніше продовжити редагувати.</p>
+            <h2>Завантажити проєкт</h2>
+            <p>На комп’ютер буде завантажено файл <strong>".claudio"</strong>. Він містить оригінальне аудіо та послідовність змін, тому проєкт можна пізніше продовжити редагувати.</p>
             <div className='modalButtonsContainer'>
               <button type='button' onClick={() => {
                 void handleSaveProject();
@@ -166,8 +166,8 @@ function Header({ wavesurfer }: HeaderProps) {
       {isLoadProjectModalShown && (
         <Modal handleClose={() => setIsLoadProjectModalShown(false)}>
           <>
-            <h2>Завантажити проєкт</h2>
-            <p>Виберіть раніше збережений файл <strong>.claudio</strong>. Оригінал і всі редагування будуть відновлені.</p>
+            <h2>Відкрити проєкт</h2>
+            <p>Необхідно вибрати раніше збережений файл <strong>".claudio"</strong>. Оригінал і всі редагування будуть відновлені.</p>
             <input
               style={{display: 'none'}}
               type='file'
@@ -181,7 +181,7 @@ function Header({ wavesurfer }: HeaderProps) {
               }}
             />
             <div className='modalButtonsContainer'>
-              <button type='button' onClick={() => document.getElementById('loadProjectFromModal')?.click()}>Вибрати .claudio-файл</button>
+              <button type='button' onClick={() => document.getElementById('loadProjectFromModal')?.click()}>Вибрати файл ".claudio"</button>
               <button type='button' onClick={() => setIsLoadProjectModalShown(false)}>Скасувати</button>
             </div>
           </>
@@ -191,8 +191,8 @@ function Header({ wavesurfer }: HeaderProps) {
         <Modal handleClose={() => setIsMoreModalShown(false)}>
           <>
             <h2>Про Claudio</h2>
-            <p><strong>Claudio</strong> — онлайн-звуковий редактор. Імпортуйте або запишіть аудіо, переміщуйте позначку відтворення, вирізайте фрагменти, вставляйте тишу та застосовуйте ефекти.</p>
-            <p>Зміни не руйнують оригінал: їх можна скасувати або повторити. Експортуйте готовий результат у WAV або MP3, збережіть .claudio-файл на комп’ютері або увійдіть для роботи з хмарою.</p>
+            <p><strong>Claudio</strong> - вебзастосунок для створення та редагування аудіофайлів. Імпортуйте або запишіть аудіо, переміщуйте позначку відтворення, вирізайте фрагменти, вставляйте тишу та застосовуйте ефекти.</p>
+            <p>Зміни не руйнують оригінал: їх можна скасувати або повторити. Експортуйте готовий результат у WAV або MP3, збережіть файл ".claudio" на комп’ютері або увійдіть в обліковий запис для роботи з хмарою.</p>
             <div className='modalButtonsContainer'>
               <button type='button' onClick={() => setIsMoreModalShown(false)}>Зрозуміло</button>
             </div>
@@ -205,8 +205,8 @@ function Header({ wavesurfer }: HeaderProps) {
           <button className='header__button' onClick={() => {setIsExportModalShown(true)}}>Експорт</button>
           <button className='header__button' onClick={() => {setIsEffectsModalShown(true)}}>Ефекти</button>
           <button className='header__button' onClick={() => setIsCloudModalShown(true)}>Хмара</button>
-          <button className='header__button' onClick={() => setIsSaveProjectModalShown(true)}>Зберегти проєкт</button>
-          <button className='header__button' onClick={() => setIsLoadProjectModalShown(true)}>Завантажити проєкт</button>
+          <button className='header__button' onClick={() => setIsSaveProjectModalShown(true)}>Завантажити проєкт</button>
+          <button className='header__button' onClick={() => setIsLoadProjectModalShown(true)}>Відкрити проєкт</button>
         </div>
         <div className='header__buttonsWrapper'>
           <button className='header__button' onClick={() => setIsAccountModalShown(true)}>Обліковий запис</button>
