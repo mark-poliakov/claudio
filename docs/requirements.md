@@ -66,6 +66,15 @@ The application should implement features:
   - 'Завантажити проєкт' should invoke modal that describes what is going to happen then the dedicated button should do it (similarly to previous bullets).
   - 'Більше' should ivoke modal with an overview of the application in clear to an average (even unexperienced rather) user way.
 
+#### Third iteration
+
+- If the wavesurfer is empty (no audio is loaded), a message for a user should be shown in center of the wavesurfer container (so the container should always be the same size). Also no chosing a region should be available when the wavesurfer is empty (currently one-pixel-sized region can be created and this can confuse a user).
+- In sign up form there should be a field for confirming the password, only if two passwords match the data is sent to the server.
+- In sign up and sign in forms when validation fails, a message should be shown to a user, so that they can see what's wrong and enter correct data.
+- When a modal opens, the clicks (both for buttons and the modal background) should be blocked for 0.5 second (should be a code constant in single place) in order to prevent accidental double-clicks.
+- Additional effect should be added: compression (Tone.js 'Compressor'), which allows users to apply both normalization and compression. Documentation should be updated accordingly. No more effects except these two are required for now. Additionally write general information about the two effects in `/docs/architecture/audio-editing.md` (purpose, implementation overview and parameters).
+- Propose five different metrics for measuring the application success: title, it's purpose, how to measure, and why it is useful. Document it in `/docs/metrics.md`
+
 ## Workflow
 
 ### Backend

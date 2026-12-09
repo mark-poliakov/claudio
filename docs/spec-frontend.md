@@ -15,6 +15,7 @@ configuration described in `spec-backend.md`.
 - Insert silence at the playhead.
 - Remove a selected audio fragment.
 - Normalize all audio or only the selected fragment.
+- Compress all audio or only the selected fragment with configurable settings.
 - Undo and redo edit history.
 - WAV and MP3 export.
 - Local `.claudio` project save/load.
@@ -24,7 +25,12 @@ configuration described in `spec-backend.md`.
 - Non-destructive editing with original source and ordered edit operations.
 - Undo/redo operation stacks instead of intermediate AudioBuffer snapshots.
 - Replay-based playback/export for edited timelines.
+- Normalization and Tone.js compressor effects persist as non-destructive
+  operations and can target all audio or a selected region.
 - Header modals for import, local project save/load and application overview.
+- Fixed-size empty waveform state, with region selection disabled until audio is loaded.
+- Signup confirmation and visible sign-in/sign-up validation messages.
+- A shared 500 ms modal opening click guard.
 
 ## State and architecture
 

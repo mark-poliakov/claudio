@@ -40,6 +40,8 @@ const audioEditorSlice = createSlice({
     setAudioSource: (state, action: PayloadAction<AudioSource | null>) => {
       state.source = action.payload;
       if (action.payload) {
+        state.currentBuffer = null;
+        state.selectedRegion = null;
         state.editHistory.undoStack = [];
         state.editHistory.redoStack = [];
         state.editHistory.canUndo = false;

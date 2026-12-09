@@ -3,7 +3,7 @@ import { type Region } from 'wavesurfer.js/plugins/regions';
 import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
-import { useAppDispatch } from './app/hooks';
+import { useAppDispatch, useAppSelector } from './app/hooks';
 import { clearSelectedRegion, setAudioSource, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { record, regions } from './main';
@@ -20,6 +20,7 @@ function App() {
   });
   const [isPlaying, setIsPlaying] = useState(false);
   const dispatch = useAppDispatch();
+  const hasAudio = Boolean(useAppSelector((state) => state.audioEditor.currentBuffer));
   const activeRegionId = useRef<string | null>(null);
 
   const currentBufferRef = useRef<AudioBuffer | null>(null);
@@ -64,6 +65,10 @@ function App() {
     };
 
     const unsubscribeCreated = regions.on('region-created', (region) => {
+      if (!hasAudio || region.end - region.start < 0.05) {
+        region.remove();
+        return;
+      }
       regions.getRegions()
         .filter((existingRegion) => existingRegion.id !== region.id)
         .forEach((existingRegion) => existingRegion.remove());
@@ -76,11 +81,18 @@ function App() {
       if (activeRegionId.current === region.id) selectRegion(region);
     });
     const unsubscribeRemoved = regions.on('region-removed', clearIfActive);
-    const disableDragSelection = regions.enableDragSelection({
-      color: 'rgba(120, 80, 220, 0.3)',
-      drag: true,
-      resize: true,
-    });
+    const disableDragSelection = hasAudio
+      ? regions.enableDragSelection({
+          color: 'rgba(120, 80, 220, 0.3)',
+          drag: true,
+          resize: true,
+        }, 5)
+      : undefined;
+    if (!hasAudio) {
+      activeRegionId.current = null;
+      regions.clearRegions();
+      dispatch(clearSelectedRegion());
+    }
 
     const unsubscribeRecordEnd = record.on('record-end', (blob: Blob) => {
       if (blob.size > 50 * 1024 * 1024) {
@@ -99,14 +111,14 @@ function App() {
     })
 
     return () => {
-      disableDragSelection();
+      disableDragSelection?.();
       unsubscribeCreated();
       unsubscribeClicked();
       unsubscribeUpdated();
       unsubscribeRemoved();
       unsubscribeRecordEnd();
     };
-  }, [dispatch, wavesurfer]);
+  }, [dispatch, hasAudio, wavesurfer]);
 
   return (
     <>

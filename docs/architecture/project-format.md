@@ -33,6 +33,18 @@ This document is also the cloud upload/download payload.
       "type": "insert-silence",
       "atSeconds": 10,
       "durationSeconds": 2
+    },
+    {
+      "id": "unique-compressor-id",
+      "type": "compressor",
+      "scope": "all",
+      "settings": {
+        "threshold": -24,
+        "ratio": 4,
+        "attack": 0.003,
+        "release": 0.25,
+        "knee": 30
+      }
     }
   ],
   "history": {

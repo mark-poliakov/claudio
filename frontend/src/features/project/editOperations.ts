@@ -2,6 +2,7 @@ import * as Tone from 'tone';
 import { applyNormalize, applyNormalizeToRegion } from '../../AudioEditor/edits/applyNormalize';
 import { insertSilence } from '../../AudioEditor/edits/insertSilence';
 import { removeRegion } from '../../AudioEditor/edits/removeRegion';
+import { applyCompression, type CompressorSettings } from '../../AudioEditor/edits/applyCompression';
 
 export type EditOperation =
   | {
@@ -20,6 +21,13 @@ export type EditOperation =
       id: string;
       type: 'normalize';
       targetPeakDb: number;
+      scope: 'all' | 'region';
+      region?: { start: number; end: number };
+    }
+  | {
+      id: string;
+      type: 'compressor';
+      settings: CompressorSettings;
       scope: 'all' | 'region';
       region?: { start: number; end: number };
     };
@@ -79,6 +87,12 @@ export async function renderEditOperations(
         operation.scope === 'region' && operation.region
           ? await applyNormalizeToRegion(buffer, operation.region, operation.targetPeakDb)
           : await applyNormalize(buffer, operation.targetPeakDb);
+    } else if (operation.type === 'compressor') {
+      buffer = await applyCompression(
+        buffer,
+        operation.settings,
+        operation.scope === 'region' ? operation.region : undefined,
+      );
     }
   }
   return buffer;

@@ -21,14 +21,14 @@ function AudioEditor({
   wavesurfer,
   children,
 }: AudioEditorProps) {
-  const disableButtons = !wavesurfer || wavesurfer.getDuration() <= 0;
-
   const handlePlayPause = () => {
     if (wavesurfer) wavesurfer.playPause();
   };
 
   const selectedRegion = useAppSelector((state) => state.audioEditor.selectedRegion);
+  const currentBuffer = useAppSelector((state) => state.audioEditor.currentBuffer);
   const dispatch = useAppDispatch();
+  const disableButtons = !wavesurfer || !currentBuffer || wavesurfer.getDuration() <= 0;
 
   const handleRemoveSelectedRegion = () => {
     if (!selectedRegion) return;
@@ -112,6 +112,9 @@ function AudioEditor({
       </div>
       <div className='waveformWrapper bordered'>
         {children}
+        {!currentBuffer && (
+          <p className="waveformEmptyMessage">Імпортуйте або запишіть аудіо, щоб почати редагування</p>
+        )}
       </div>
       <div className='audioSettings'>
         <p style={{display: 'inline', textAlign: 'center'}}>Гучність</p>

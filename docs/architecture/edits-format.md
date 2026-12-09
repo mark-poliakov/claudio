@@ -77,6 +77,30 @@ Validation:
 - `scope: "region"` requires `region`.
 - Region boundaries are finite and `end` must exceed `start`.
 
+## Compressor
+
+Apply compression to all audio:
+
+```json
+{
+  "id": "operation-uuid",
+  "type": "compressor",
+  "scope": "all",
+  "settings": {
+    "threshold": -24,
+    "ratio": 4,
+    "attack": 0.003,
+    "release": 0.25,
+    "knee": 30
+  }
+}
+```
+
+`scope: "region"` additionally carries `region: { "start": 3, "end": 7 }`.
+Threshold is in dB (-100 to 0); ratio is 1:1 to 20:1; attack and release are
+seconds (0 to 1); knee is dB (0 to 40). Region compression processes only the
+selected samples and retains the original samples outside the range.
+
 ## Replay rules
 
 Operations are replayed in array order:
