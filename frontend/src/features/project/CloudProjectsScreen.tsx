@@ -6,6 +6,7 @@ import {
   getCloudUploadUrl,
   hasSession,
   listCloudProjects,
+  removeCloudProject,
   type CloudProject,
 } from '../../app/api';
 import { serializeProject, createProjectSnapshot, parseProjectFile, decodeProjectAudio } from './projectFormat';
@@ -64,6 +65,11 @@ function CloudProjectsScreen({
       setError('Імпортуйте або запишіть аудіо перед збереженням');
       return;
     }
+    const index = projects.findIndex((project) => project.name === projectName);
+    if (index !== -1) {
+      setError('Проєкт з такою назвою вже існує');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -79,6 +85,7 @@ function CloudProjectsScreen({
       const response = await fetch(uploadUrl, {
         method: 'PUT',
         body: serializeProject(snapshot),
+        referrer: 'http://localhost:5173',
         headers: { 'Content-Type': 'application/vnd.claudio+json' },
       });
       if (!response.ok) throw new Error('Трапилася помилка при збереженні в хмару');
@@ -116,6 +123,19 @@ function CloudProjectsScreen({
     }
   };
 
+  const removeProject = async (projectId: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await removeCloudProject(projectId);
+      setProjects(projects.filter((project) => project.id !== response.id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Не вдалося видалити проєкт');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!hasSession()) {
     return (
       <>
@@ -132,22 +152,27 @@ function CloudProjectsScreen({
   return (
     <>
       <h2>Хмарні проєкти</h2>
-      <label>
-        Назва проєкту
-        <input value={projectName} onChange={(event) => setProjectName(event.target.value)} />
-      </label>
-      <button type="button" onClick={saveProject} disabled={busy || !projectName.trim()}>Зберегти поточний проєкт</button>
-      <div className="cloudProjectsList">
-        {projects.map((project) => (
-          <div key={project.id}>
-            <span>{project.name}</span>
-            <button type="button" disabled={busy || !project.storageKey} onClick={() => loadProject(project)}>
-              Завантажити
-            </button>
-          </div>
-        ))}
-      </div>
       {error && <p className="formError" role="alert">{error}</p>}
+      <div className="modalContentContainer">
+        <label>
+          Назва проєкту
+          <input value={projectName} onChange={(event) => setProjectName(event.target.value)} />
+        </label>
+        <button type="button" onClick={saveProject} disabled={busy || !projectName.trim()}>Зберегти поточний проєкт</button>
+        <div className="cloudProjectsList">
+          {projects.map((project) => (
+            <div key={project.id}>
+              <span>{project.name}</span>
+              <button type="button" disabled={busy || !project.storageKey} onClick={() => loadProject(project)}>
+                Завантажити
+              </button>
+              <button type="button" disabled={busy} onClick={() => removeProject(project.id)}>
+                Видалити
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="modalButtonsContainer">
         <button type="button" onClick={handleClose}>Закрити</button>
       </div>

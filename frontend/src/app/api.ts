@@ -90,6 +90,16 @@ export async function createCloudProject(name: string, description: string) {
   );
 }
 
+export async function removeCloudProject(projectId: string) {
+  return request<{ id: string }>(
+    `/projects/${projectId}`,
+    {
+      method: 'DELETE',
+    },
+    true,
+  );
+}
+
 export async function getCloudUploadUrl(projectId: string, fileName: string) {
   return request<{ uploadUrl: string }>(
     `/projects/${projectId}/storage/upload-url`,

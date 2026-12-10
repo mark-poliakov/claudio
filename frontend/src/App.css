@@ -115,15 +115,16 @@
   left: 0;
   background-color: var(--background-color-modal);
   z-index: 1000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .modalContainer {
   background-color: var(--background-color-primary);
   height: 50%;
   width: 50%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  transform: translate(50%, 50%);
+  position: relative;
   padding: var(--container-padding);
   overflow-y: hidden;
 }
@@ -162,7 +163,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  position: fixed;
+  position: absolute;
   bottom: 1rem;
   left: 1rem;
   right: 1rem;
