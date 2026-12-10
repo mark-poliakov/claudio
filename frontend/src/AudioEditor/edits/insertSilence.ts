@@ -8,7 +8,6 @@ export function insertSilence(
   if (durationSeconds <= 0) {
     throw new Error('Silence duration must be greater than zero');
   }
-  console.log(source);
   const sourceSampleRate = source.sampleRate;
   const atSample = Math.min(source.length, Math.max(0, Math.round(atSeconds * sourceSampleRate)));
   const silenceSamples = Math.round(durationSeconds * sourceSampleRate);
@@ -23,6 +22,5 @@ export function insertSilence(
     dst.set(src.subarray(0, atSample), 0);
     dst.set(src.subarray(atSample), atSample + silenceSamples);
   }
-  console.log(out);
   return out;
 }

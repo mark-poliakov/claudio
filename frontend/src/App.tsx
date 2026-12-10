@@ -3,22 +3,25 @@ import { type Region } from 'wavesurfer.js/plugins/regions';
 import './App.css';
 import AudioEditor from './AudioEditor/AudioEditor';
 import Header from './components/Header';
-import { useAppDispatch } from './app/hooks';
-import { clearSelectedRegion, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
+import { useAppDispatch, useAppSelector } from './app/hooks';
+import { clearSelectedRegion, setAudioSource, setCurrentBuffer, setSelectedRegion } from './AudioEditor/audioEditorSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { record, regions } from './main';
+import { record, regions, zoom } from './main';
+import { blobToBase64 } from './features/project/editOperations';
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const plugins = useMemo(() => [regions, record], [regions, record]);
+  const plugins = useMemo(() => [regions, record, zoom], []);
   const { wavesurfer } = useWavesurfer({
     container: containerRef,
     waveColor: 'violet',
     plugins,
+    height: 'auto',
     // url: '/PresentNewDrums.mp3',
   });
   const [isPlaying, setIsPlaying] = useState(false);
   const dispatch = useAppDispatch();
+  const hasAudio = Boolean(useAppSelector((state) => state.audioEditor.currentBuffer));
   const activeRegionId = useRef<string | null>(null);
 
   const currentBufferRef = useRef<AudioBuffer | null>(null);
@@ -31,6 +34,7 @@ function App() {
       dispatch(setCurrentBuffer(currentBufferRef.current));
       setIsPlaying(false);
       wavesurfer.setVolume(0.5);
+      wavesurfer.zoom(0);
     });
     const unsubscribePlay = wavesurfer.on('play', () => {
       setIsPlaying(true);
@@ -42,7 +46,7 @@ function App() {
       unsubscribePlay();
       unsubscribePause();
     };
-  }, [wavesurfer]);
+  }, [dispatch, wavesurfer]);
 
   useEffect(() => {
     if (!wavesurfer) return;
@@ -63,6 +67,10 @@ function App() {
     };
 
     const unsubscribeCreated = regions.on('region-created', (region) => {
+      if (!hasAudio || region.end - region.start < 0.05) {
+        region.remove();
+        return;
+      }
       regions.getRegions()
         .filter((existingRegion) => existingRegion.id !== region.id)
         .forEach((existingRegion) => existingRegion.remove());
@@ -75,25 +83,44 @@ function App() {
       if (activeRegionId.current === region.id) selectRegion(region);
     });
     const unsubscribeRemoved = regions.on('region-removed', clearIfActive);
-    const disableDragSelection = regions.enableDragSelection({
-      color: 'rgba(120, 80, 220, 0.3)',
-      drag: true,
-      resize: true,
-    });
+    const disableDragSelection = hasAudio
+      ? regions.enableDragSelection({
+          color: 'rgba(120, 80, 220, 0.3)',
+          drag: true,
+          resize: true,
+        }, 5)
+      : undefined;
+    if (!hasAudio) {
+      activeRegionId.current = null;
+      regions.clearRegions();
+      dispatch(clearSelectedRegion());
+    }
 
     const unsubscribeRecordEnd = record.on('record-end', (blob: Blob) => {
-      wavesurfer.loadBlob(blob);
+      if (blob.size > 50 * 1024 * 1024) {
+        console.warn('Recorded audio exceeded the 50 MB limit');
+        return;
+      }
+      void blobToBase64(blob).then((base64) => {
+        dispatch(setAudioSource({
+          fileName: 'microphone-recording.webm',
+          mimeType: blob.type || 'audio/webm',
+          size: blob.size,
+          base64,
+        }));
+        void wavesurfer.loadBlob(blob);
+      });
     })
 
     return () => {
-      disableDragSelection();
+      disableDragSelection?.();
       unsubscribeCreated();
       unsubscribeClicked();
       unsubscribeUpdated();
       unsubscribeRemoved();
       unsubscribeRecordEnd();
     };
-  }, [dispatch, regions, record, wavesurfer]);
+  }, [dispatch, hasAudio, wavesurfer]);
 
   return (
     <>

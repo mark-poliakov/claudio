@@ -20,14 +20,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    environment:
-      PORT: 3000
-      DATABASE_URL: postgresql://claudio:claudio@postgres:5432/claudio
-      JWT_SECRET: change-me-in-production
-      JWT_EXPIRES_IN: 1h
-      CORS_ORIGIN: http://localhost:5173
+    env_file:
+      - .env
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
 
 volumes:
   claudio-postgres:
